@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "contract": "empty_policy_engine_default_deny",
+  "description": "Every language package PolicyEngine must deny when no rules or profile are loaded. Explicit allow defaults remain opt-in.",
+  "languages": [
+    {
+      "id": "python",
+      "package": "agent-os / ACS host",
+      "empty_policy_default": "deny",
+      "evidence": [
+        "docs/security/audits/2026-06-10-policy-default-deny-parity.md"
+      ]
+    },
+    {
+      "id": "typescript",
+      "package": "@microsoft/agent-governance-sdk",
+      "empty_policy_default": "deny",
+      "evidence": [
+        "agent-governance-typescript/src/policy.ts",
+        "docs/security/audits/2026-06-10-policy-default-deny-parity.md"
+      ]
+    },
+    {
+      "id": "dotnet",
+      "package": "Microsoft.AgentGovernance",
+      "empty_policy_default": "deny",
+      "evidence": [
+        "docs/security/audits/2026-06-10-policy-default-deny-parity.md"
+      ]
+    },
+    {
+      "id": "go",
+      "package": "agent-governance-golang/packages/agentmesh",
+      "empty_policy_default": "deny",
+      "evidence": [
+        "agent-governance-golang/packages/agentmesh/policy.go"
+      ]
+    },
+    {
+      "id": "rust",
+      "package": "agent-governance-rust/agentmesh",
+      "empty_policy_default": "deny",
+      "evidence": [
+        "agent-governance-rust/agentmesh/src/policy.rs",
+        "docs/security/audits/2026-12-01-rust-default-deny-parity.md"
+      ]
+    }
+  ],
+  "notes": [
+    "Rust loaded capability profiles may still fall through to allow for out-of-scope actions. That is not the empty-policy contract.",
+    "ACS host SDKs (rust/python/node/dotnet under policy-engine/) keep their own fail-closed runtime_error fixtures."
+  ]
+}

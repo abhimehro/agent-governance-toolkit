@@ -1,6 +1,6 @@
 ---
 title: "2026-06-10 — Policy Engine Default-Deny Parity"
-last_reviewed: 2026-06-10
+last_reviewed: 2026-12-01
 owner: agt-maintainers
 ---
 
@@ -78,3 +78,11 @@ Default-deny and warn/log parity are asserted in all three SDKs:
   an unmatched request both deny, and that a matched `warn`/`log` rule is
   allowed; tests that previously depended on the implicit default-allow were
   updated to set an explicit allow default.
+
+## Follow-up (2026-12-01)
+
+Rust `agentmesh::PolicyEngine` still allowed every action with no profile loaded
+after the Python / TypeScript / .NET alignment above. The Rust empty-profile
+path is now fail-closed as well. See
+[`2026-12-01-rust-default-deny-parity.md`](2026-12-01-rust-default-deny-parity.md)
+and `policy-engine/tests/parity/language-default-deny.json`.
