@@ -28,7 +28,7 @@ permissions: {}
 jobs:
   ai-agents:
     name: ${{ matrix.label }}
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     permissions:
       contents: read
       pull-requests: write
@@ -195,7 +195,7 @@ jobs:
   # Waits for all agents, then posts/updates a single summary table.
   summary:
     name: Post unified summary
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     needs: [ai-agents]
     if: always()
     permissions:

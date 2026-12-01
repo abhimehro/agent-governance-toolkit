@@ -50,7 +50,7 @@ jobs:
   # ------------------------------------------------------------------
   scanner-trip-wire:
     name: Scanner trip-wire
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,7 +85,7 @@ jobs:
   # ------------------------------------------------------------------
   check-version-pinning:
     name: Version-pinning gate
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     timeout-minutes: 5
     needs: scanner-trip-wire
     steps:
@@ -150,7 +150,7 @@ jobs:
   # ------------------------------------------------------------------
   release-age:
     name: 7-day cooling-off check
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     timeout-minutes: 10
     needs: scanner-trip-wire
     steps:
@@ -172,7 +172,7 @@ jobs:
   # ------------------------------------------------------------------
   install-scripts:
     name: npm install-script audit
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     timeout-minutes: 10
     needs: scanner-trip-wire
     steps:
@@ -194,7 +194,7 @@ jobs:
   # ------------------------------------------------------------------
   build-hooks:
     name: Build-hook audit
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     timeout-minutes: 5
     needs: scanner-trip-wire
     steps:
@@ -216,7 +216,7 @@ jobs:
   # ------------------------------------------------------------------
   lockfile-integrity:
     name: Verify lockfile hashes match upstream registries
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -250,7 +250,7 @@ jobs:
   # ------------------------------------------------------------------
   dependency-scorecard:
     name: OSSF Scorecard on new direct dependencies
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     timeout-minutes: 10
     needs: scanner-trip-wire
     steps:
@@ -312,7 +312,7 @@ jobs:
   # ------------------------------------------------------------------
   cargo-source-policy:
     name: Cargo source policy (cargo-deny)
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     timeout-minutes: 10
     needs: scanner-trip-wire
     steps:

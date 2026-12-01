@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   redteam-evidence-smoke:
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3

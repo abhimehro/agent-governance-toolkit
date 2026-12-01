@@ -12,7 +12,7 @@ permissions:
 jobs:
   dependency-confusion-check:
     name: Dependency Confusion Scan
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -53,7 +53,7 @@ jobs:
 
   security-skills-scan:
     name: Security Skills Scan
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -91,7 +91,7 @@ jobs:
 
   weak-crypto-check:
     name: Weak Cryptography Scan
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -131,7 +131,7 @@ jobs:
   # Ensures the pull_request_target RCE fix (PR #303, #353) is never reverted.
   workflow-security-check:
     name: Workflow Security Regression Check
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -174,7 +174,7 @@ jobs:
   # Detects github.event.* expressions injected directly into run: blocks
   expression-injection-check:
     name: Expression Injection Scan
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -218,7 +218,7 @@ jobs:
   # ── Docker and infrastructure check ───────────────────────────────────
   docker-security-check:
     name: Docker & Infrastructure Scan
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -293,7 +293,7 @@ jobs:
   # ── XSS and unsafe DOM check ──────────────────────────────────────────
   xss-check:
     name: XSS & Unsafe DOM Scan
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -364,7 +364,7 @@ jobs:
   # ── Action pinning check ──────────────────────────────────────────────
   action-pinning-check:
     name: Action SHA Pinning Check
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -390,7 +390,7 @@ jobs:
   # ── Supply chain version pinning check ────────────────────────────────
   version-pinning-check:
     name: Version Pinning Compliance
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

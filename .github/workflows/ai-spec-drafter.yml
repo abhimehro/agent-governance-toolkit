@@ -17,7 +17,7 @@ permissions:
 jobs:
   draft-spec:
     name: Generate Engineering Spec
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     if: github.event.label.name == 'needs-spec'
     permissions:
       contents: write

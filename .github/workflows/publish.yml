@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   release-manifest:
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Generate release manifest
@@ -58,7 +58,7 @@ jobs:
     if: >-
       github.event_name == 'release' ||
       github.event.inputs.package != 'agent-governance-dotnet'
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     outputs:
       matrix: ${{ steps.resolve.outputs.matrix }}
       any: ${{ steps.resolve.outputs.any }}
@@ -240,7 +240,7 @@ jobs:
   acs-python-sdist:
     needs: resolve-python-matrix
     if: needs.resolve-python-matrix.outputs.acs == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     permissions:
       contents: read
       id-token: write
@@ -306,7 +306,7 @@ jobs:
   publish-acs-python:
     needs: [resolve-python-matrix, acs-python-wheels, acs-python-sdist]
     if: needs.resolve-python-matrix.outputs.acs == 'true'
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     environment: pypi
     permissions:
       contents: read
@@ -352,7 +352,7 @@ jobs:
   build-python:
     needs: resolve-python-matrix
     if: needs.resolve-python-matrix.outputs.build_any == 'true'
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     environment: pypi
     permissions:
       contents: read
@@ -450,7 +450,7 @@ jobs:
   # -------------------------------------------------------------------
   resolve-npm-matrix:
     needs: resolve-python-matrix
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     outputs:
       matrix: ${{ steps.resolve.outputs.matrix }}
       any: ${{ steps.resolve.outputs.any }}
@@ -502,7 +502,7 @@ jobs:
   build-npm:
     needs: resolve-npm-matrix
     if: needs.resolve-npm-matrix.outputs.any == 'true'
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     permissions:
       contents: read
       id-token: write
@@ -566,7 +566,7 @@ jobs:
 
   publish-nuget:
     if: ${{ github.event_name == 'release' || github.event.inputs.package == 'agent-governance-dotnet' || github.event.inputs.package == 'all' }}
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     permissions:
       contents: read
       id-token: write

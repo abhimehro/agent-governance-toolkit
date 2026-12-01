@@ -31,7 +31,7 @@ jobs:
   # from native RBAC: Maintain+ collaborators) and known automation are exempt,
   # so there is no hardcoded human allowlist to drift.
   gate:
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     permissions:
       contents: read
     outputs:
@@ -71,7 +71,7 @@ jobs:
   check:
     needs: gate
     if: needs.gate.outputs.run_check == 'true'
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     permissions:
       contents: read
       issues: write          # Used by contributor-check action to post comments / labels on issues

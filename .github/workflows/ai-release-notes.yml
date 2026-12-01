@@ -20,7 +20,7 @@ permissions:
 jobs:
   generate-notes:
     name: Generate Release Notes
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     permissions:
       contents: write
     steps:

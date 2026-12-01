@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   changes:
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     outputs:
       policies: ${{ steps.filter.outputs.policies }}
     steps:
@@ -29,7 +29,7 @@ jobs:
               - 'scripts/tests/test_check_example_intervention_points.py'
 
   validate-policies:
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     needs: changes
     if: needs.changes.outputs.policies == 'true'
     steps:
@@ -103,7 +103,7 @@ jobs:
           PY
 
   test-policies:
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     needs: [changes, validate-policies]
     if: always() && needs.validate-policies.result != 'failure'
     steps:

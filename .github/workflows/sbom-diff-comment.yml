@@ -38,7 +38,7 @@ concurrency:
 jobs:
   comment:
     name: Post SBOM diff comment
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     # Only act on successful PR runs. We must not post comments for runs that
     # were cancelled or failed (no artifact, or partial data).
     if: >-

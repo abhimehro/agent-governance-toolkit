@@ -47,7 +47,7 @@ permissions:
 jobs:
   python-e2e-ollama:
     name: Python E2E (Ollama)
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     timeout-minutes: 30
     env:
       AGT_E2E_ARTIFACT_DIR: artifacts/e2e-python/ollama

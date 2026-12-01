@@ -22,7 +22,7 @@ permissions:
 jobs:
   guide-issue:
     name: Guide First-Time Issue Author
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     # SECURITY: only the issue-comment poster needs issues:write; models:read for inference.
     permissions:
       contents: read
@@ -67,7 +67,7 @@ jobs:
 
   guide-pr:
     name: Guide First-Time PR Author
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     # SECURITY: only the PR-comment poster needs pull-requests:write; models:read for inference.
     permissions:
       contents: read

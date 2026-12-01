@@ -11,7 +11,7 @@ permissions:
 jobs:
   semantic-title:
     name: Validate PR title
-    runs-on: ubuntu-latest
+    runs-on: trunk=${{ github.run_id }}-${{ github.run_attempt }}..size=medium
     permissions:
       contents: read
       pull-requests: read    # amannn/action-semantic-pull-request reads the PR title/body
