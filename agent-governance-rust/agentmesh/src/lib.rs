@@ -252,9 +252,35 @@ pub enum ClientError {
 mod tests {
     use super::*;
 
+    const ALLOW_ALL_POLICY: &str = r#"
+version: "1.0"
+agent: test
+policies:
+  - name: allow-all
+    type: capability
+    allowed_actions:
+      - "*"
+"#;
+
+    fn client_with_allow_all(agent_id: &str) -> AgentMeshClient {
+        let opts = ClientOptions {
+            policy_yaml: Some(ALLOW_ALL_POLICY.to_string()),
+            ..Default::default()
+        };
+        AgentMeshClient::with_options(agent_id, opts).unwrap()
+    }
+
     #[test]
-    fn test_client_default_allows_everything() {
+    fn test_client_without_policy_denies_by_default() {
         let client = AgentMeshClient::new("test-agent").unwrap();
+        let result = client.execute_with_governance("anything", None);
+        assert!(!result.allowed);
+        assert!(matches!(result.decision, PolicyDecision::Deny(_)));
+    }
+
+    #[test]
+    fn test_client_with_allow_all_policy_permits() {
+        let client = client_with_allow_all("test-agent");
         let result = client.execute_with_governance("anything", None);
         assert!(result.allowed);
         assert_eq!(result.decision, PolicyDecision::Allow);
@@ -289,7 +315,7 @@ policies:
 
     #[test]
     fn test_governance_updates_trust() {
-        let client = AgentMeshClient::new("trust-test").unwrap();
+        let client = client_with_allow_all("trust-test");
         let did = client.identity.did.clone();
 
         client.execute_with_governance("action1", None); // allow → +trust
@@ -300,7 +326,7 @@ policies:
 
     #[test]
     fn test_governance_creates_audit_chain() {
-        let client = AgentMeshClient::new("audit-test").unwrap();
+        let client = client_with_allow_all("audit-test");
         client.execute_with_governance("a", None);
         client.execute_with_governance("b", None);
         client.execute_with_governance("c", None);
@@ -356,7 +382,7 @@ policies:
 
     #[test]
     fn test_multiple_governance_executions_build_audit_chain() {
-        let client = AgentMeshClient::new("chain-agent").unwrap();
+        let client = client_with_allow_all("chain-agent");
         for i in 0..5 {
             client.execute_with_governance(&format!("action.{}", i), None);
         }
