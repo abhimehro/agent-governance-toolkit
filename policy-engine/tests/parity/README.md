@@ -12,6 +12,7 @@ These fixtures are the shared cross SDK contract for canonical ACS behavior.
 | `error_mapping_canonical.json` | Maps every `RuntimeError` variant to its reserved reason. | `core/src/error.rs` and specification section 15 |
 | `drift-catalog.json` | Documents intended SDK differences so parity tests do not over assert facade details. | Current SDK public surfaces |
 | `drift-catalog.schema.json` | Validates the drift catalog shape. | This parity workstream |
+| `language-default-deny.json` | Records the empty-policy default-deny contract across Python, TypeScript, .NET, Go, and Rust language packages. | `docs/security/audits/2026-06-10-policy-default-deny-parity.md`, `docs/security/audits/2026-12-01-rust-default-deny-parity.md` |
 
 ## Drift policy
 

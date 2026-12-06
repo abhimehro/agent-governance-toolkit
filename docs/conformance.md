@@ -1,6 +1,6 @@
 ---
 title: Conformance
-last_reviewed: 2026-07-11
+last_reviewed: 2026-12-01
 owner: agent-governance
 ---
 
@@ -17,6 +17,8 @@ the AGT manifest model, and the framework adapter contract.
 | Runtime verdict and fail-closed behavior | `agent-governance-python/agt-policies/tests/test_runtime.py` |
 | Native result and audit schema | `agent-governance-python/agt-policies/tests/test_result.py` |
 | Session counters and snapshots | `agent-governance-python/agt-policies/tests/test_session.py` |
+| Cross-language empty-policy default-deny | `policy-engine/tests/parity/language-default-deny.json`, `docs/security/audits/2026-12-01-rust-default-deny-parity.md` |
+| Microsoft upstream divergence tracking | `scripts/check_upstream_divergence.py`, `docs/operations/upstream-divergence.md` |
 
 ## Framework adapters
 
