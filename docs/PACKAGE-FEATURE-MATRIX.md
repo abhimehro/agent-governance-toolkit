@@ -1,6 +1,6 @@
 ---
 title: "Language Package Matrix"
-last_reviewed: 2026-08-18
+last_reviewed: 2026-12-01
 owner: agt-maintainers
 ---
 
@@ -54,7 +54,7 @@ to build governed agents in any language:
 
 | Primitive | What It Does | Python | TS | .NET | Rust | Go |
 |---|---|---|---|---|---|---|
-| Policy evaluation | Evaluate actions against rules before execution | `AgentControl` | `PolicyEngine` | `PolicyEngine` | `AgentControl` | `PolicyEngine` |
+| Policy evaluation | Evaluate actions against rules before execution (empty engines default-deny across all five languages) | `AgentControl` | `PolicyEngine` | `PolicyEngine` | `AgentControl` | `PolicyEngine` |
 | Agent identity | Cryptographic credentials | `AgentIdentity` | `AgentIdentity` | `AgentIdentity` (.NET 8 compatibility signing, delegation, JWK/JWKS, DID docs) | `Identity` | `AgentIdentity` |
 | Trust scoring | 0–1000 score based on behavior | `TrustEngine` | `TrustEngine` | `TrustStore` | `TrustEngine` | `TrustManager` |
 | Audit logging | Append-only action log | `AuditLogger` | `AuditLogger` | `AuditLogger` | `AuditLogger` | `AuditLogger` |

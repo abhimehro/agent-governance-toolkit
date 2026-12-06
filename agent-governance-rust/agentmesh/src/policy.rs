@@ -52,7 +52,8 @@ pub struct PolicyProfile {
 /// Policy evaluation engine.
 ///
 /// Rules are evaluated in order; first match wins.
-/// When no profile is loaded, all actions are allowed.
+/// When no profile is loaded, every action is denied (fail-closed), matching
+/// Go, TypeScript, Python, and .NET empty-policy defaults.
 pub struct PolicyEngine {
     profile: RwLock<Option<PolicyProfile>>,
     rate_counters: Mutex<HashMap<String, (u64, Instant)>>,
@@ -60,8 +61,10 @@ pub struct PolicyEngine {
 }
 
 impl PolicyEngine {
-    /// Create an empty policy engine (allows everything) with default
+    /// Create an empty policy engine with default
     /// [`ConflictResolutionStrategy::PriorityFirstMatch`].
+    ///
+    /// An empty engine denies every action until a profile is loaded.
     pub fn new() -> Self {
         Self {
             profile: RwLock::new(None),
@@ -212,7 +215,7 @@ impl PolicyEngine {
 
     /// Evaluate an action against the loaded policy.
     ///
-    /// If no profile is loaded, returns [`PolicyDecision::Allow`].
+    /// If no profile is loaded, returns [`PolicyDecision::Deny`] (fail-closed).
     /// An optional `context` map is matched against rule conditions.
     pub fn evaluate(
         &self,
@@ -232,7 +235,11 @@ impl PolicyEngine {
         let guard = self.profile.read().unwrap_or_else(|e| e.into_inner());
         let profile = match guard.as_ref() {
             Some(p) => p,
-            None => return PolicyDecision::Allow,
+            None => {
+                return PolicyDecision::Deny(
+                    "Blocked by empty policy engine: no profile loaded (default deny)".to_string(),
+                )
+            }
         };
 
         for rule in &profile.policies {
@@ -528,9 +535,11 @@ policies:
     }
 
     #[test]
-    fn test_no_profile_allows_all() {
+    fn test_no_profile_denies_by_default() {
         let engine = PolicyEngine::new();
-        assert_eq!(engine.evaluate("anything", None), PolicyDecision::Allow);
+        let decision = engine.evaluate("anything", None);
+        assert!(matches!(decision, PolicyDecision::Deny(_)));
+        assert!(!decision.is_allowed());
     }
 
     #[test]

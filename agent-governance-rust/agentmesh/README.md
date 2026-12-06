@@ -122,6 +122,17 @@ use std::sync::Arc;
 let client = AgentMeshClient::with_options(
     "my-agent",
     ClientOptions {
+        policy_yaml: Some(
+            r#"
+version: "1.0"
+agent: my-agent
+policies:
+  - name: allow-read
+    type: capability
+    allowed_actions: ["data.read"]
+"#
+            .to_string(),
+        ),
         telemetry_sink: Some(Arc::new(OtelTelemetrySink::new())),
         ..Default::default()
     },
@@ -406,7 +417,7 @@ YAML-based policy engine with four-way decisions (allow / deny / requires-approv
 
 | Function / Method | Description |
 |---|---|
-| `PolicyEngine::new()` | Create an empty policy engine |
+| `PolicyEngine::new()` | Create an empty policy engine (denies until a profile is loaded) |
 | `engine.load_from_yaml(yaml)` | Load rules from a YAML string |
 | `engine.load_from_file(path)` | Load rules from a YAML file |
 | `engine.evaluate(action, context)` | Evaluate an action against loaded policy |

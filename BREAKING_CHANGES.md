@@ -5,6 +5,37 @@ entries appear first.
 
 ---
 
+## Rust `PolicyEngine` denies when no profile is loaded
+
+**Date:** 2026-12-01 (`agent-governance-rust` / `agentmesh`)
+
+An empty Rust `PolicyEngine` previously allowed every action. That diverged from
+Go, TypeScript, Python, and .NET, which already fail closed on an empty policy
+set. `PolicyEngine::evaluate` now returns `Deny` when no profile is loaded, and
+`AgentMeshClient` without `policy_yaml` inherits that default.
+
+**How to update:**
+
+```rust
+// before: PolicyEngine::new() allowed every action
+let engine = PolicyEngine::new();
+
+// after: load an explicit allow profile when permissive behavior is required
+let engine = PolicyEngine::new();
+engine.load_from_yaml(r#"
+version: "1.0"
+agent: local
+policies:
+  - name: allow-all
+    type: capability
+    allowed_actions: ["*"]
+"#)?;
+```
+
+See `docs/security/audits/2026-12-01-rust-default-deny-parity.md`.
+
+---
+
 ## `AgentControl::new(runtime)` is removed; `with_telemetry` returns `Result`
 
 **Date:** 2026-10-23 (agent_control_specification 0.4.0-beta.1, #3941)
