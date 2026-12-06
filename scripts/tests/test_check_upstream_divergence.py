@@ -8,8 +8,8 @@ from __future__ import annotations
 import json
 import os
 import sys
-from collections.abc import Sequence
 from contextlib import contextmanager
+from dataclasses import dataclass
 from unittest.mock import patch
 
 import pytest
@@ -23,60 +23,62 @@ UPSTREAM = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 BASE = "cccccccccccccccccccccccccccccccccccccccc"
 
 
+@dataclass(frozen=True)
+class CollectReportCase:
+    """One mocked collect_report snapshot expectation."""
+
+    ahead: int
+    behind: int
+    paths: tuple[str, ...]
+    expect_ok: bool
+    expect_unexpected: tuple[str, ...]
+
+
 @contextmanager
-def _patched_git_snapshot(
-    *,
-    ahead: int,
-    behind: int,
-    differing_paths: Sequence[str],
-):
+def _patched_git_snapshot(case: CollectReportCase):
     """Patch git helpers used by collect_report for one snapshot."""
     with (
         patch.object(cud, "git_rev_parse_head", return_value=LOCAL),
         patch.object(cud, "git_rev_parse_ref", return_value=UPSTREAM),
         patch.object(cud, "git_merge_base", return_value=BASE),
-        patch.object(cud, "git_ahead_behind", return_value=(ahead, behind)),
-        patch.object(cud, "git_diff_names", return_value=list(differing_paths)),
+        patch.object(
+            cud, "git_ahead_behind", return_value=(case.ahead, case.behind)
+        ),
+        patch.object(cud, "git_diff_names", return_value=list(case.paths)),
     ):
         yield
 
 
 @pytest.mark.parametrize(
-    ("ahead", "behind", "paths", "expect_ok", "expect_unexpected"),
+    "case",
     [
-        (
-            2,
-            0,
-            [".trunk/trunk.yaml", ".sonar-config.json"],
-            True,
-            [],
+        CollectReportCase(
+            ahead=2,
+            behind=0,
+            paths=(".trunk/trunk.yaml", ".sonar-config.json"),
+            expect_ok=True,
+            expect_unexpected=(),
         ),
-        (
-            1,
-            3,
-            [".trunk/trunk.yaml", "README.md"],
-            False,
-            ["README.md"],
+        CollectReportCase(
+            ahead=1,
+            behind=3,
+            paths=(".trunk/trunk.yaml", "README.md"),
+            expect_ok=False,
+            expect_unexpected=("README.md",),
         ),
     ],
     ids=["allowlisted_ahead", "behind_with_unexpected"],
 )
-def test_collect_report_snapshots(
-    ahead: int,
-    behind: int,
-    paths: list[str],
-    expect_ok: bool,
-    expect_unexpected: list[str],
-):
-    with _patched_git_snapshot(ahead=ahead, behind=behind, differing_paths=paths):
+def test_collect_report_snapshots(case: CollectReportCase):
+    with _patched_git_snapshot(case):
         report = cud.collect_report("FETCH_HEAD")
 
-    assert report.ok is expect_ok
-    assert report.ahead == ahead
-    assert report.behind == behind
-    assert report.unexpected_paths == expect_unexpected
-    if expect_ok:
-        assert report.intentional_paths == list(paths)
+    assert report.ok is case.expect_ok
+    assert report.ahead == case.ahead
+    assert report.behind == case.behind
+    assert report.unexpected_paths == list(case.expect_unexpected)
+    if case.expect_ok:
+        assert report.intentional_paths == list(case.paths)
 
 
 def test_path_is_intentional_matches_prefixes_and_exact_files():
