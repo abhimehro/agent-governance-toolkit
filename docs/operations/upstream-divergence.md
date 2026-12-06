@@ -4,8 +4,6 @@ last_reviewed: 2026-12-01
 owner: agt-maintainers
 ---
 
-# Microsoft Upstream Divergence
-
 This repository is maintained as a public fork of
 `microsoft/agent-governance-toolkit`. Product and policy behavior should stay
 aligned with Microsoft `main`. Fork-only commits are limited to local tooling

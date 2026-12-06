@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # Copyright (c) Microsoft Corporation.
 # Licensed under the MIT License.
-"""Track divergence between this fork and microsoft/agent-governance-toolkit.
+"""
+Track divergence between this fork and microsoft/agent-governance-toolkit.
 
 Compares the local HEAD against an upstream ref (default ``upstream/main`` or
 ``FETCH_HEAD`` after a fetch) and reports:

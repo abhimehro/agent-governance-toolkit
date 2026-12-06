@@ -4,8 +4,6 @@ last_reviewed: 2026-12-01
 owner: agt-maintainers
 ---
 
-# 2026-12-01 — Rust Empty-Policy Default-Deny Parity
-
 Extends the cross-language contract documented in
 [`2026-06-10-policy-default-deny-parity.md`](2026-06-10-policy-default-deny-parity.md).
 
