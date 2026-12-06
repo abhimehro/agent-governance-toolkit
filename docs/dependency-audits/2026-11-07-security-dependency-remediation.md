@@ -1,6 +1,6 @@
 ---
 title: "Dependency audit: November 7 security remediations"
-last_reviewed: 2026-11-07
+last_reviewed: 2026-12-06
 owner: agt-maintainers
 ---
 
@@ -101,6 +101,14 @@ Alert 181 is patched in rustls 0.23.45. Alerts 302, 305, and 308 are patched in 
 - `vitest` 4.1.12 is a patch. `@vitest/mocker` is published with the same version, so the direct vitest pin is what moves the mocker. This does not take vitest 5.
 - `ip-address` 10.7.6 is inside `express-rate-limit` `^10.2.0`. `hono` 4.13.17 is inside `^4.11.4`. `fast-uri` 3.1.9 is inside ajv `^3.0.1`. `js-yaml` 4.3.2 is inside eslint `^4.1.0`. `@babel/core` 7.29.13 is inside the existing `^7.27.4` / `^7.23.9` ranges. The other `@babel/*` packages and the browserslist data files moved with that core update.
 - `rustls` 0.23.46 is the same 0.23 line. It is transitive; no `Cargo.toml` dependency was added. The aws-lc crates moved because that rustls release requires them.
+
+## Merge with main
+
+The later `main` branch already carried newer patches for several of the same packages. Conflict resolution kept the higher compatible version:
+
+- `main` is newer, and that version is what the lock now resolves: `@hono/node-server` 2.1.8, `hono` 4.13.18, `follow-redirects` 1.16.3, `@modelcontextprotocol/sdk` 1.32.2 on the mcp-server, `vite` 8.3.8 on the mcp-server, `uuid` 14.0.3, and eslint 10.15.0.
+- This change stays ahead of `main` where `main` was still below the advisory floor: `body-parser` 2.4.0, `qs` 6.16.1, `vitest` / `@vitest/mocker` 4.1.12, `@babel/core` 7.29.13, `fast-uri` 3.1.9, `ip-address` 10.7.6, `@hono/node-server` 2.1.6 in the policy-engine node lock, `certifi` 2026.10.18, `dnspython` 2.9.0, `cryptography` 49.0.0, `pypdf` 6.21.4, `aiohttp` 3.14.4, and `rustls` 0.23.46.
+- mcp-server `@vitest/coverage-v8` stays at 4.1.12 so it matches vitest 4.1.12. `main` still had 4.1.10.
 
 ## Rollback
 
