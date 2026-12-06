@@ -14,36 +14,27 @@ import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-# Codacy enables both pydocstyle D212 and D213, so a multi-line module
-# docstring literal cannot satisfy both. Keep the one-line summary above as the
-# AST docstring, then expand ``__doc__`` so argparse ``description=__doc__``
-# still shows usage and exit codes (not ``#``-only comments).
-__doc__ = """Track divergence between this fork and microsoft/agent-governance-toolkit.
-
-Compares the local HEAD against an upstream ref (default ``upstream/main`` or
-``FETCH_HEAD`` after a fetch) and reports:
-
-* commits ahead of / behind Microsoft ``main``
-* file paths that differ from the merge-base
-* whether every differing path is covered by the intentional fork allowlist
-
-Exit codes:
-    0 - synced or only allowlisted fork deltas
-    1 - behind upstream, unexpected file diffs, or invalid arguments
-    2 - upstream ref missing / not fetchable
-
-Usage:
-    # After: git fetch https://github.com/microsoft/agent-governance-toolkit.git main
-    python scripts/check_upstream_divergence.py --upstream FETCH_HEAD
-
-    # With a configured remote named ``upstream``
-    python scripts/check_upstream_divergence.py --upstream upstream/main
-
-    # Machine-readable summary
-    python scripts/check_upstream_divergence.py --upstream FETCH_HEAD --json
-"""
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+_CLI_DESCRIPTION = (
+    "Compare local HEAD to an upstream ref (default upstream/main or "
+    "FETCH_HEAD) and report commits ahead/behind, differing paths, and "
+    "whether every differing path is on the intentional fork allowlist."
+)
+
+_CLI_EPILOG = """\
+Exit codes:
+  0  synced or only allowlisted fork deltas
+  1  behind upstream, unexpected file diffs, or invalid arguments
+  2  upstream ref missing / not fetchable
+
+Examples:
+  git fetch https://github.com/microsoft/agent-governance-toolkit.git main
+  python scripts/check_upstream_divergence.py --upstream FETCH_HEAD
+
+  python scripts/check_upstream_divergence.py --upstream upstream/main
+  python scripts/check_upstream_divergence.py --upstream FETCH_HEAD --json
+"""
 
 # Canonical Microsoft upstream for this fork.
 UPSTREAM_REPO = "microsoft/agent-governance-toolkit"
@@ -317,7 +308,11 @@ def format_human(report: DivergenceReport) -> str:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse CLI arguments for the divergence checker."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=_CLI_DESCRIPTION,
+        epilog=_CLI_EPILOG,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument(
         "--upstream",
         default="upstream/main",
