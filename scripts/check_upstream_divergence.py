@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 # Copyright (c) Microsoft Corporation.
 # Licensed under the MIT License.
-"""
-Track divergence between this fork and microsoft/agent-governance-toolkit.
+"""Track divergence between this fork and microsoft/agent-governance-toolkit."""
+
+# Codacy enables both pydocstyle D212 and D213, so a multi-line module
+# docstring literal cannot satisfy both. Keep the one-line summary above as the
+# AST docstring, then expand ``__doc__`` so argparse ``description=__doc__``
+# still shows usage and exit codes (not ``#``-only comments).
+__doc__ = """Track divergence between this fork and microsoft/agent-governance-toolkit.
 
 Compares the local HEAD against an upstream ref (default ``upstream/main`` or
 ``FETCH_HEAD`` after a fetch) and reports:
