@@ -8,7 +8,6 @@ from __future__ import annotations
 import json
 import os
 import sys
-from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -16,6 +15,10 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import check_upstream_divergence as cud  # noqa: E402
+
+LOCAL = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+UPSTREAM = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+BASE = "cccccccccccccccccccccccccccccccccccccccc"
 
 
 def test_path_is_intentional_matches_prefixes_and_exact_files():
@@ -38,22 +41,28 @@ def test_classify_paths_splits_allowlisted_and_unexpected():
     assert unexpected == ["agent-governance-rust/agentmesh/src/policy.rs"]
 
 
-def test_collect_report_ok_when_ahead_only_on_allowlist(tmp_path: Path):
-    def fake_require(args: list[str]) -> str:
-        joined = " ".join(args)
-        if joined == "rev-parse HEAD":
-            return "localsha"
-        if joined.startswith("merge-base"):
-            return "basesha"
-        if "rev-list" in joined:
-            return "2\t0"
-        if joined.startswith("diff --name-only"):
-            return ".trunk/trunk.yaml\n.sonar-config.json\n"
-        raise AssertionError(joined)
+def test_validate_ref_rejects_injection_shapes():
+    assert cud.validate_ref("FETCH_HEAD") == "FETCH_HEAD"
+    assert cud.validate_ref("upstream/main") == "upstream/main"
+    with pytest.raises(ValueError):
+        cud.validate_ref("--output=/tmp/x")
+    with pytest.raises(ValueError):
+        cud.validate_ref("main..HEAD")
+    with pytest.raises(ValueError):
+        cud.validate_ref("HEAD^{tree}")
 
+
+def test_collect_report_ok_when_ahead_only_on_allowlist():
     with (
-        patch.object(cud, "require_git", side_effect=fake_require),
-        patch.object(cud, "resolve_ref", return_value="upstreamsha"),
+        patch.object(cud, "git_rev_parse_head", return_value=LOCAL),
+        patch.object(cud, "git_rev_parse_ref", return_value=UPSTREAM),
+        patch.object(cud, "git_merge_base", return_value=BASE),
+        patch.object(cud, "git_ahead_behind", return_value=(2, 0)),
+        patch.object(
+            cud,
+            "git_diff_names",
+            return_value=[".trunk/trunk.yaml", ".sonar-config.json"],
+        ),
     ):
         report = cud.collect_report("FETCH_HEAD")
 
@@ -65,27 +74,32 @@ def test_collect_report_ok_when_ahead_only_on_allowlist(tmp_path: Path):
 
 
 def test_collect_report_fails_when_behind_or_unexpected():
-    def fake_require(args: list[str]) -> str:
-        joined = " ".join(args)
-        if joined == "rev-parse HEAD":
-            return "localsha"
-        if joined.startswith("merge-base"):
-            return "basesha"
-        if "rev-list" in joined:
-            return "1\t3"
-        if joined.startswith("diff --name-only"):
-            return ".trunk/trunk.yaml\nREADME.md\n"
-        raise AssertionError(joined)
-
     with (
-        patch.object(cud, "require_git", side_effect=fake_require),
-        patch.object(cud, "resolve_ref", return_value="upstreamsha"),
+        patch.object(cud, "git_rev_parse_head", return_value=LOCAL),
+        patch.object(cud, "git_rev_parse_ref", return_value=UPSTREAM),
+        patch.object(cud, "git_merge_base", return_value=BASE),
+        patch.object(cud, "git_ahead_behind", return_value=(1, 3)),
+        patch.object(
+            cud,
+            "git_diff_names",
+            return_value=[".trunk/trunk.yaml", "README.md"],
+        ),
     ):
         report = cud.collect_report("FETCH_HEAD")
 
     assert not report.ok
     assert report.behind == 3
     assert report.unexpected_paths == ["README.md"]
+
+
+def test_build_status_synced_and_ok_ahead():
+    ok, notes = cud.build_status(0, 0, [], [])
+    assert ok
+    assert "no divergence" in notes[0]
+
+    ok, notes = cud.build_status(2, 0, [".trunk/x"], [])
+    assert ok
+    assert "allowlisted" in notes[0]
 
 
 def test_main_print_allowlist(capsys: pytest.CaptureFixture[str]):
@@ -103,9 +117,9 @@ def test_main_json_and_missing_ref(capsys: pytest.CaptureFixture[str]):
     assert "missing" in capsys.readouterr().err
 
     report = cud.DivergenceReport(
-        local_sha="a",
-        upstream_sha="b",
-        merge_base="c",
+        local_sha=LOCAL,
+        upstream_sha=UPSTREAM,
+        merge_base=BASE,
         ahead=0,
         behind=0,
         ok=True,
@@ -118,3 +132,9 @@ def test_main_json_and_missing_ref(capsys: pytest.CaptureFixture[str]):
     payload = json.loads(out)
     assert payload["ok"] is True
     assert payload["upstream_repo"] == "microsoft/agent-governance-toolkit"
+
+
+def test_main_rejects_invalid_upstream_ref(capsys: pytest.CaptureFixture[str]):
+    code = cud.main(["--upstream", "HEAD^{tree}"])
+    assert code == 1
+    assert "disallowed" in capsys.readouterr().err
