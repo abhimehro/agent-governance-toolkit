@@ -8,6 +8,8 @@ from __future__ import annotations
 import json
 import os
 import sys
+from collections.abc import Sequence
+from contextlib import contextmanager
 from unittest.mock import patch
 
 import pytest
@@ -19,6 +21,62 @@ import check_upstream_divergence as cud  # noqa: E402
 LOCAL = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 UPSTREAM = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 BASE = "cccccccccccccccccccccccccccccccccccccccc"
+
+
+@contextmanager
+def _patched_git_snapshot(
+    *,
+    ahead: int,
+    behind: int,
+    differing_paths: Sequence[str],
+):
+    """Patch git helpers used by collect_report for one snapshot."""
+    with (
+        patch.object(cud, "git_rev_parse_head", return_value=LOCAL),
+        patch.object(cud, "git_rev_parse_ref", return_value=UPSTREAM),
+        patch.object(cud, "git_merge_base", return_value=BASE),
+        patch.object(cud, "git_ahead_behind", return_value=(ahead, behind)),
+        patch.object(cud, "git_diff_names", return_value=list(differing_paths)),
+    ):
+        yield
+
+
+@pytest.mark.parametrize(
+    ("ahead", "behind", "paths", "expect_ok", "expect_unexpected"),
+    [
+        (
+            2,
+            0,
+            [".trunk/trunk.yaml", ".sonar-config.json"],
+            True,
+            [],
+        ),
+        (
+            1,
+            3,
+            [".trunk/trunk.yaml", "README.md"],
+            False,
+            ["README.md"],
+        ),
+    ],
+    ids=["allowlisted_ahead", "behind_with_unexpected"],
+)
+def test_collect_report_snapshots(
+    ahead: int,
+    behind: int,
+    paths: list[str],
+    expect_ok: bool,
+    expect_unexpected: list[str],
+):
+    with _patched_git_snapshot(ahead=ahead, behind=behind, differing_paths=paths):
+        report = cud.collect_report("FETCH_HEAD")
+
+    assert report.ok is expect_ok
+    assert report.ahead == ahead
+    assert report.behind == behind
+    assert report.unexpected_paths == expect_unexpected
+    if expect_ok:
+        assert report.intentional_paths == list(paths)
 
 
 def test_path_is_intentional_matches_prefixes_and_exact_files():
@@ -50,46 +108,6 @@ def test_validate_ref_rejects_injection_shapes():
         cud.validate_ref("main..HEAD")
     with pytest.raises(ValueError):
         cud.validate_ref("HEAD^{tree}")
-
-
-def test_collect_report_ok_when_ahead_only_on_allowlist():
-    with (
-        patch.object(cud, "git_rev_parse_head", return_value=LOCAL),
-        patch.object(cud, "git_rev_parse_ref", return_value=UPSTREAM),
-        patch.object(cud, "git_merge_base", return_value=BASE),
-        patch.object(cud, "git_ahead_behind", return_value=(2, 0)),
-        patch.object(
-            cud,
-            "git_diff_names",
-            return_value=[".trunk/trunk.yaml", ".sonar-config.json"],
-        ),
-    ):
-        report = cud.collect_report("FETCH_HEAD")
-
-    assert report.ok
-    assert report.ahead == 2
-    assert report.behind == 0
-    assert report.unexpected_paths == []
-    assert report.intentional_paths == [".trunk/trunk.yaml", ".sonar-config.json"]
-
-
-def test_collect_report_fails_when_behind_or_unexpected():
-    with (
-        patch.object(cud, "git_rev_parse_head", return_value=LOCAL),
-        patch.object(cud, "git_rev_parse_ref", return_value=UPSTREAM),
-        patch.object(cud, "git_merge_base", return_value=BASE),
-        patch.object(cud, "git_ahead_behind", return_value=(1, 3)),
-        patch.object(
-            cud,
-            "git_diff_names",
-            return_value=[".trunk/trunk.yaml", "README.md"],
-        ),
-    ):
-        report = cud.collect_report("FETCH_HEAD")
-
-    assert not report.ok
-    assert report.behind == 3
-    assert report.unexpected_paths == ["README.md"]
 
 
 def test_build_status_synced_and_ok_ahead():
