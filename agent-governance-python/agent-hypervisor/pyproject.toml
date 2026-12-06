@@ -64,6 +64,15 @@ bypass-selection = true
 # per-file-ignores, ruff reports F401 on package re-export __init__.py files.
 # Restoring them keeps CI green.
 # ============================================================================
+# Published agent-governance-toolkit-core 5.0.0 on PyPI still declares
+# cryptography<50.0. Local core already allows <51.0 (and agent-os/mesh require
+# >=50.0.2). Override so the hypervisor lock can take the GHSA-g6cj-pr64-35w5
+# floor without waiting on a core republish.
+[tool.uv]
+override-dependencies = [
+    "cryptography>=50.0.2,<51.0",
+]
+
 [tool.ruff]
 target-version = "py311"
 line-length = 100
