@@ -9,9 +9,24 @@
 //! ## Quick Start
 //!
 //! ```rust
-//! use agentmesh::AgentMeshClient;
+//! use agentmesh::{AgentMeshClient, ClientOptions};
 //!
-//! let client = AgentMeshClient::new("my-agent")
+//! // Empty PolicyEngine denies by default (fail closed). Load a policy to allow.
+//! let opts = ClientOptions {
+//!     policy_yaml: Some(
+//!         r#"
+//! version: "1.0"
+//! agent: my-agent
+//! policies:
+//!   - name: allow-read
+//!     type: capability
+//!     allowed_actions: ["data.read"]
+//! "#
+//!         .to_string(),
+//!     ),
+//!     ..Default::default()
+//! };
+//! let client = AgentMeshClient::with_options("my-agent", opts)
 //!     .expect("failed to create client");
 //!
 //! let result = client.execute_with_governance("data.read", None);

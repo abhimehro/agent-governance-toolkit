@@ -122,6 +122,17 @@ use std::sync::Arc;
 let client = AgentMeshClient::with_options(
     "my-agent",
     ClientOptions {
+        policy_yaml: Some(
+            r#"
+version: "1.0"
+agent: my-agent
+policies:
+  - name: allow-read
+    type: capability
+    allowed_actions: ["data.read"]
+"#
+            .to_string(),
+        ),
         telemetry_sink: Some(Arc::new(OtelTelemetrySink::new())),
         ..Default::default()
     },
