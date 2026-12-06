@@ -1,14 +1,30 @@
 #!/usr/bin/env python3
 # Copyright (c) Microsoft Corporation.
 # Licensed under the MIT License.
-"""Track divergence between this fork and microsoft/agent-governance-toolkit."""
+"""Track divergence between this fork and microsoft/agent-governance-toolkit.
 
-# Compares local HEAD to an upstream ref (default upstream/main or FETCH_HEAD)
-# and reports commits ahead/behind, differing paths, and allowlist coverage.
-# Exit 0 = synced or allowlisted only; 1 = behind/unexpected/bad args;
-# 2 = upstream ref missing. Example:
-#   git fetch https://github.com/microsoft/agent-governance-toolkit.git main
-#   python scripts/check_upstream_divergence.py --upstream FETCH_HEAD --json
+Compares the local HEAD against an upstream ref (default ``upstream/main`` or
+``FETCH_HEAD`` after a fetch) and reports:
+
+* commits ahead of / behind Microsoft ``main``
+* file paths that differ from the merge-base
+* whether every differing path is covered by the intentional fork allowlist
+
+Exit codes:
+    0 - synced or only allowlisted fork deltas
+    1 - behind upstream, unexpected file diffs, or invalid arguments
+    2 - upstream ref missing / not fetchable
+
+Usage:
+    # After: git fetch https://github.com/microsoft/agent-governance-toolkit.git main
+    python scripts/check_upstream_divergence.py --upstream FETCH_HEAD
+
+    # With a configured remote named ``upstream``
+    python scripts/check_upstream_divergence.py --upstream upstream/main
+
+    # Machine-readable summary
+    python scripts/check_upstream_divergence.py --upstream FETCH_HEAD --json
+"""
 
 from __future__ import annotations
 
