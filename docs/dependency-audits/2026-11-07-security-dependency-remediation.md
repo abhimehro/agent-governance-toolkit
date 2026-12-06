@@ -112,6 +112,7 @@ The later `main` branch already carried newer patches for several of the same pa
 - `main` is newer, and that version is what the lock now resolves: `@hono/node-server` 2.1.8, `hono` 4.13.18, `follow-redirects` 1.16.3, `@modelcontextprotocol/sdk` 1.32.2 on the mcp-server, `vite` 8.3.8 on the mcp-server, `uuid` 14.0.3, and eslint 10.15.0.
 - This change stays ahead of `main` where `main` was still below the advisory floor: `body-parser` 2.4.0, `qs` 6.16.1, `vitest` / `@vitest/mocker` 4.1.12, `@babel/core` 7.29.13, `fast-uri` 3.1.9, `ip-address` 10.7.6, `@hono/node-server` 2.1.6 in the policy-engine node lock, `certifi` 2026.10.18, `dnspython` 2.9.2, `cryptography` 50.0.2, `pypdf` 6.21.4, `aiohttp` 3.14.4, and `rustls` 0.23.46.
 - `aws-lc-sys` 0.47.0 (from the rustls bump) declares a compound SPDX license that includes MIT-0. Dependency Review allow-licenses now includes MIT-0 for that transitive crate.
+- `typing-extensions` 4.16.0 (hypervisor floor refresh) declares SPDX `Python-2.0.1`. Dependency Review allow-licenses includes that id alongside the existing `Python-2.0` / `PSF-2.0` entries.
 - mcp-server `@vitest/coverage-v8` stays at 4.1.12 so it matches vitest 4.1.12. `main` still had 4.1.10.
 
 ## Rollback

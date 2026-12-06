@@ -41,10 +41,13 @@ jobs:
           #     includes MIT-0 alongside Apache-2.0/ISC/MIT/BSD-3-Clause. Also
           #     covers borrow-or-share, which previously needed a per-package
           #     allow because MIT-0 was not on this list.
+          #   - Python-2.0.1: SPDX id used by typing-extensions 4.16+ for the
+          #     same PSF/Python Software Foundation license family already
+          #     covered by Python-2.0 / PSF-2.0 on this list.
           allow-licenses: >
             MIT, MIT-0, Apache-2.0, Apache-2.0 WITH LLVM-exception,
             BSD-2-Clause, BSD-3-Clause, ISC,
-            PSF-2.0, Python-2.0, 0BSD, Unlicense, CC0-1.0,
+            PSF-2.0, Python-2.0, Python-2.0.1, 0BSD, Unlicense, CC0-1.0,
             CC-BY-4.0, Zlib, BSL-1.0, MPL-2.0, JSON,
             Unicode-3.0, CDLA-Permissive-2.0
           # futures-timer declares a non-conformant SPDX expression
