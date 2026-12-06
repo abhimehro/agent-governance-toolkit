@@ -3,6 +3,17 @@
 # Licensed under the MIT License.
 """Track divergence between this fork and microsoft/agent-governance-toolkit."""
 
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess  # nosec B404
+import sys
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
 # Codacy enables both pydocstyle D212 and D213, so a multi-line module
 # docstring literal cannot satisfy both. Keep the one-line summary above as the
 # AST docstring, then expand ``__doc__`` so argparse ``description=__doc__``
@@ -31,17 +42,6 @@ Usage:
     # Machine-readable summary
     python scripts/check_upstream_divergence.py --upstream FETCH_HEAD --json
 """
-
-from __future__ import annotations
-
-import argparse
-import json
-import re
-import shutil
-import subprocess  # nosec B404
-import sys
-from dataclasses import asdict, dataclass, field
-from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
