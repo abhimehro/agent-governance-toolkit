@@ -36,8 +36,13 @@ jobs:
           #     strictly MORE permissive.
           #   - CDLA-Permissive-2.0 (webpki-roots, webpki-root-certs): Mozilla CA
           #     trust-root data under a permissive Community Data License.
+          #   - MIT-0: MIT without the attribution clause. aws-lc-sys (pulled by
+          #     rustls security bumps) declares a compound SPDX expression that
+          #     includes MIT-0 alongside Apache-2.0/ISC/MIT/BSD-3-Clause. Also
+          #     covers borrow-or-share, which previously needed a per-package
+          #     allow because MIT-0 was not on this list.
           allow-licenses: >
-            MIT, Apache-2.0, Apache-2.0 WITH LLVM-exception,
+            MIT, MIT-0, Apache-2.0, Apache-2.0 WITH LLVM-exception,
             BSD-2-Clause, BSD-3-Clause, ISC,
             PSF-2.0, Python-2.0, 0BSD, Unlicense, CC0-1.0,
             CC-BY-4.0, Zlib, BSL-1.0, MPL-2.0, JSON,
@@ -47,5 +52,4 @@ jobs:
           # LicenseRef-bad-mitapache-2.0. The crate is in fact dual-licensed
           # MIT OR Apache-2.0 (both allowed above), so allow it by package
           # rather than encoding the malformed identifier in allow-licenses.
-          # borrow-or-share uses MIT-0, which is MIT without the attribution clause.
-          allow-dependencies-licenses: pkg:cargo/futures-timer, pkg:cargo/borrow-or-share
+          allow-dependencies-licenses: pkg:cargo/futures-timer

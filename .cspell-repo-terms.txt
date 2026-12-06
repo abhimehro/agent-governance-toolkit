@@ -1362,3 +1362,19 @@ ndjson
 dataschema
 disp
 gitops
+
+# --- November 7 security dependency remediation audit ---
+browserslist
+certifi
+deepmerge
+dnspython
+emSign
+lightningcss
+minimatch
+quansync
+relock
+remediations
+rimraf
+rolldown
+Szigno
+tsup
