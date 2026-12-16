@@ -28,6 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
     <ProjectReference Include="..\AgentGovernance\AgentGovernance.csproj" />
     <PackageReference Include="Microsoft.Agents.AI" Version="1.28.0" />
   </ItemGroup>
