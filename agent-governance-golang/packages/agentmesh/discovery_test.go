@@ -138,7 +138,6 @@ func TestShadowDiscoveryScannerScanGitHubRepositories(t *testing.T) {
 	}
 }
 
-
 func TestBuildContentsAPIPath(t *testing.T) {
 	cases := []struct {
 		name    string

@@ -473,3 +473,6 @@ _site/
 # Code Security Assessment artifacts
 .security-assessment/
 *.tgz
+
+# GitNexus local index (machine-local knowledge graph; not committed)
+.gitnexus/

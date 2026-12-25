@@ -190,10 +190,10 @@ var sqlFunctionDenylist = map[string]struct{}{
 const identPart = `(?:[A-Za-z_][A-Za-z0-9_]*|"[^"]+"|` + "`[^`]+`" + `|\[[^\]]+\])`
 
 var (
-	identPattern  = `(` + identPart + `(?:\.` + identPart + `)*)`
-	sqlFirstWord  = regexp.MustCompile(`^\s*([A-Za-z]+)`)
-	funcCallRe    = regexp.MustCompile(`\b([A-Za-z_][A-Za-z0-9_]*)\s*\(`)
-	reCache       sync.Map // pattern string -> *regexp.Regexp
+	identPattern = `(` + identPart + `(?:\.` + identPart + `)*)`
+	sqlFirstWord = regexp.MustCompile(`^\s*([A-Za-z]+)`)
+	funcCallRe   = regexp.MustCompile(`\b([A-Za-z_][A-Za-z0-9_]*)\s*\(`)
+	reCache      sync.Map // pattern string -> *regexp.Regexp
 )
 
 func reCompile(pat string) *regexp.Regexp {

@@ -60,14 +60,14 @@ type CapabilityManifest struct {
 		SLALatencyMs     int  `json:"sla_latency_ms"`
 	} `json:"capabilities"`
 	Reversibility struct {
-		Level                ReversibilityLevel `json:"level"`
-		UndoWindowSeconds    int                `json:"undo_window_seconds,omitempty"`
-		CompensationMethod   string             `json:"compensation_method,omitempty"`
+		Level              ReversibilityLevel `json:"level"`
+		UndoWindowSeconds  int                `json:"undo_window_seconds,omitempty"`
+		CompensationMethod string             `json:"compensation_method,omitempty"`
 	} `json:"reversibility"`
 	Privacy struct {
-		RetentionPolicy  RetentionPolicy `json:"retention_policy"`
-		HumanInLoop      bool            `json:"human_in_loop"`
-		TrainingConsent  bool            `json:"training_consent"`
+		RetentionPolicy RetentionPolicy `json:"retention_policy"`
+		HumanInLoop     bool            `json:"human_in_loop"`
+		TrainingConsent bool            `json:"training_consent"`
 	} `json:"privacy"`
 }
 
@@ -214,7 +214,7 @@ func scrubSensitiveData(data string) string {
 func logFlightRecord(entry FlightRecordEntry) {
 	entry.Timestamp = time.Now().UTC().Format(time.RFC3339)
 	flightRecorder = append(flightRecorder, entry)
-	
+
 	// Also log to stdout
 	jsonData, _ := json.Marshal(entry)
 	log.Printf("FLIGHT_RECORDER: %s\n", string(jsonData))
@@ -348,9 +348,9 @@ func (s *Sidecar) Run() error {
 				})
 
 				c.JSON(449, gin.H{
-					"warning":          warning,
+					"warning":           warning,
 					"requires_override": true,
-					"trust_score":      trustScore,
+					"trust_score":       trustScore,
 				})
 				return
 			}
@@ -461,18 +461,18 @@ func main() {
 	if manifest.Identity.AgentID == "" {
 		manifest.Identity.AgentID = "default-agent"
 	}
-	
+
 	manifest.TrustLevel = TrustLevel(trustLevelStr)
 	manifest.Capabilities.Idempotency = true
 	manifest.Capabilities.ConcurrencyLimit = 100
 	manifest.Capabilities.SLALatencyMs = 2000
-	
+
 	manifest.Reversibility.Level = ReversibilityLevel(os.Getenv("IATP_REVERSIBILITY"))
 	if manifest.Reversibility.Level == "" {
 		manifest.Reversibility.Level = Partial
 	}
 	manifest.Reversibility.UndoWindowSeconds = 3600
-	
+
 	manifest.Privacy.RetentionPolicy = RetentionPolicy(os.Getenv("IATP_RETENTION"))
 	if manifest.Privacy.RetentionPolicy == "" {
 		manifest.Privacy.RetentionPolicy = Temporary

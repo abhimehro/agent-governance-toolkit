@@ -530,13 +530,13 @@ func TestComputeHashDistinguishesFieldBoundaries(t *testing.T) {
 	}{
 		{
 			name: "action_vs_decision",
-			a: &AuditEntry{Timestamp: ts, AgentID: "x", Action: "do", Decision: PolicyDecision("|allow"), PreviousHash: ""},
-			b: &AuditEntry{Timestamp: ts, AgentID: "x", Action: "do|", Decision: PolicyDecision("allow"), PreviousHash: ""},
+			a:    &AuditEntry{Timestamp: ts, AgentID: "x", Action: "do", Decision: PolicyDecision("|allow"), PreviousHash: ""},
+			b:    &AuditEntry{Timestamp: ts, AgentID: "x", Action: "do|", Decision: PolicyDecision("allow"), PreviousHash: ""},
 		},
 		{
 			name: "decision_vs_previous_hash",
-			a: &AuditEntry{Timestamp: ts, AgentID: "x", Action: "do", Decision: PolicyDecision("allow|deadbeef"), PreviousHash: ""},
-			b: &AuditEntry{Timestamp: ts, AgentID: "x", Action: "do", Decision: PolicyDecision("allow"), PreviousHash: "deadbeef"},
+			a:    &AuditEntry{Timestamp: ts, AgentID: "x", Action: "do", Decision: PolicyDecision("allow|deadbeef"), PreviousHash: ""},
+			b:    &AuditEntry{Timestamp: ts, AgentID: "x", Action: "do", Decision: PolicyDecision("allow"), PreviousHash: "deadbeef"},
 		},
 	}
 	for _, tc := range cases {

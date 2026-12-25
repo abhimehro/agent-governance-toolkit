@@ -1,0 +1,112 @@
+# This file controls the behavior of Trunk: https://docs.trunk.io/cli
+# To learn more about the format of this file, see https://docs.trunk.io/reference/trunk-yaml
+version: 0.1
+cli:
+  version: 1.31.0
+# Trunk provides extensibility via plugins. (https://docs.trunk.io/plugins)
+plugins:
+  sources:
+    - id: trunk
+      ref: v1.12.0
+      uri: https://github.com/trunk-io/plugins
+# Many linters and tools depend on runtimes - configure them here. (https://docs.trunk.io/runtimes)
+runtimes:
+  enabled:
+    - go@1.21.0
+    - node@22.18.0
+    - python@3.14.4
+# This is the section where you manage your linters. (https://docs.trunk.io/check/configuration)
+lint:
+  ignore:
+    # Python test files and examples intentionally trigger bandit findings.
+    - linters: [bandit]
+      paths:
+        - tests/**
+        - examples/**
+        - '**/tests/**'
+        - '**/examples/**'
+    # Policy test fixtures contain intentional anti-patterns for conformance testing.
+    - linters: [ruff, bandit]
+      paths:
+        - policy-engine/tests/fixtures/**
+        - policy-engine/tests/conformance/**
+        - policy-engine/tests/parity/**
+  disabled:
+    # --- Formatters not used by this repo's CI ---
+    # CI uses 'ruff check' (not 'ruff format' or 'black'). Enabling black/isort
+    # would reformat 1988 Python files off-style.
+    - black
+    - isort
+    # Prettier would reformat 935 markdown + 244 JSON + 346 YAML + 300 TS files.
+    # Repo has no .prettierrc and CI doesn't use prettier.
+    - prettier
+    # 935 markdown files; repo CI doesn't enforce markdownlint.
+    - markdownlint
+    # --- Linters redundant with repo's existing tooling ---
+    # Repo has its own .gitleaks.toml and .pre-commit-hooks.yaml.
+    - gitleaks
+    # gofmt is sufficient for 65 Go files; golangci-lint2 adds overhead.
+    - golangci-lint2
+    # Only 13 Kotlin files; not a primary language in this repo.
+    - ktlint
+    # Only 2 Terraform files; terrascan covers IaC security scanning.
+    - tflint
+    # Image optimization not needed for this repo's workflow.
+    - oxipng
+    - svgo
+    # --- Not used by this repo's CI; their format defaults would rewrite
+    # files off-style (deno fmt reflows md/ts, shfmt -s rewrites shell
+    # scripts, taplo reformats TOML) and mypy has no config in this repo ---
+    - deno
+    - mypy
+    - shfmt
+    - taplo
+    # --- Rust tooling: CI owns Rust formatting and linting
+    # ('cargo fmt --all -- --check' / 'cargo clippy' in policy-engine-ci.yml
+    # run with the project toolchain). Trunk's pinned Rust tools run
+    # standalone in a temp dir: rustfmt 1.65.0 defaulted to edition 2015
+    # (10 failures on this repo), reformatted CI-clean files off-style,
+    # and rewrote CRLF files to LF ---
+    - clippy
+    - rustfmt
+  enabled:
+    - actionlint@1.17.1
+    - bandit@1.9.4
+    - checkov@3.4.17
+    - dotenv-linter@4.0.0
+    - git-diff-check
+    - gofmt@1.20.4
+    - grype@0.124.0
+    - hadolint@2.17.0
+    - osv-scanner@2.8.1
+    # Keep pinact on 4.x: pinact 5.x rejects Trunk plugin's single-dash '-format sarif' flag
+    - pinact@4.1.1
+    - ruff@0.17.8
+    - shellcheck@0.12.0
+    - terrascan@1.19.9
+    - trivy@0.77.0
+    - trufflehog@3.101.0
+    - yamllint@1.38.0
+  definitions:
+    # CI runs 'ruff check' only, never 'ruff format'; keep 'trunk fmt'
+    # limited to gofmt (Rust formatting is owned by CI, see disabled above).
+    - name: ruff
+      commands:
+        - name: format
+          enabled: false
+actions:
+  disabled:
+    - trufflehog-pre-commit
+    - commitlint
+    - trunk-check-pre-commit
+    - trunk-fmt-pre-commit
+  enabled:
+    - trunk-check-pre-push
+    - trunk-announce
+    - trunk-upgrade-available
+tools:
+  disabled:
+    - ruby
+  enabled:
+    - trivy@0.77.0
+    - trufflehog@3.101.0

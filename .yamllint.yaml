@@ -1,0 +1,7 @@
+# Yamllint rules for Trunk. This repo's 346 YAML files (GitHub workflows,
+# k8s manifests, mkdocs) predate yamllint and are not written to its strict
+# defaults, and CI does not run yamllint. Disable the two noisiest default
+# rules so 'trunk check' stays usable on changed files.
+rules:
+  document-start: disable
+  line-length: disable

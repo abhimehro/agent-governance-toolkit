@@ -44,7 +44,7 @@ type McpToolDefinition struct {
 // McpSecurityScanner detects poisoning, typosquatting, hidden instructions,
 // and rug-pull patterns in MCP tool definitions.
 //
-// Safe for concurrent use; ``knownTools`` is guarded by ``mu``.
+// Safe for concurrent use; “knownTools“ is guarded by “mu“.
 type McpSecurityScanner struct {
 	mu         sync.RWMutex
 	knownTools []string

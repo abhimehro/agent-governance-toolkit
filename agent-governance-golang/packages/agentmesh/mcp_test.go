@@ -174,8 +174,8 @@ func TestLevenshteinDistance(t *testing.T) {
 }
 
 // TestScanConcurrent exercises shared use of a single scanner from many
-// goroutines. With ``go test -race`` it surfaces any unsynchronized
-// access to ``knownTools``; without ``-race`` it still defends against
+// goroutines. With “go test -race“ it surfaces any unsynchronized
+// access to “knownTools“; without “-race“ it still defends against
 // torn-read / lost-update regressions that produce wrong threat verdicts.
 func TestScanConcurrent(t *testing.T) {
 	scanner := NewMcpSecurityScanner()

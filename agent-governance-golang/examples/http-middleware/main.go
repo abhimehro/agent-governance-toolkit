@@ -32,9 +32,10 @@ import (
 )
 
 // signedHeaderResolver verifies a signed agent-identity header set of the form:
-//   X-Agent-Id: <agent_id>
-//   X-Agent-Timestamp: <unix-seconds>
-//   X-Agent-Signature: hex(HMAC-SHA256(secret, agent_id || ":" || timestamp))
+//
+//	X-Agent-Id: <agent_id>
+//	X-Agent-Timestamp: <unix-seconds>
+//	X-Agent-Signature: hex(HMAC-SHA256(secret, agent_id || ":" || timestamp))
 //
 // The timestamp window prevents indefinite replay of a captured header
 // set. The shared secret must come from a real key store; the literal

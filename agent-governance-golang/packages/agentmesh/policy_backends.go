@@ -25,11 +25,11 @@ import (
 // can run on every policy evaluation, so the previous per-call
 // `regexp.MustCompile` was wasted work.
 var (
-	cedarStatementPattern     = regexp.MustCompile(`(?s)(permit|forbid)\s*\((.*?)\)\s*;`)
-	cedarActionPattern        = regexp.MustCompile(`action\s*==\s*Action::"([^"]+)"`)
-	cedarPrincipalConstraint  = regexp.MustCompile(`principal\s*(?:==|in)\s*\w+`)
-	cedarResourceConstraint   = regexp.MustCompile(`resource\s*(?:==|in)\s*\w+`)
-	cedarActionTokenSplit     = regexp.MustCompile(`[^a-zA-Z0-9]+`)
+	cedarStatementPattern    = regexp.MustCompile(`(?s)(permit|forbid)\s*\((.*?)\)\s*;`)
+	cedarActionPattern       = regexp.MustCompile(`action\s*==\s*Action::"([^"]+)"`)
+	cedarPrincipalConstraint = regexp.MustCompile(`principal\s*(?:==|in)\s*\w+`)
+	cedarResourceConstraint  = regexp.MustCompile(`resource\s*(?:==|in)\s*\w+`)
+	cedarActionTokenSplit    = regexp.MustCompile(`[^a-zA-Z0-9]+`)
 )
 
 // OPAMode controls how an OPA/Rego backend evaluates policies.
@@ -57,13 +57,13 @@ type OPAOptions struct {
 
 // OPABackend evaluates execution contexts using OPA/Rego.
 type OPABackend struct {
-	mode        OPAMode
-	opaURL      string
-	regoContent string
-	packageName string
-	query       string
-	timeout     time.Duration
-	httpClient  *http.Client
+	mode                 OPAMode
+	opaURL               string
+	regoContent          string
+	packageName          string
+	query                string
+	timeout              time.Duration
+	httpClient           *http.Client
 	allowBuiltinFallback bool
 }
 
@@ -180,7 +180,7 @@ func validateOPAURL(rawURL string) error {
 		return fmt.Errorf("unsupported OPA URL scheme %q: only http and https are allowed", parsed.Scheme)
 	}
 	blockedHosts := map[string]bool{
-		"169.254.169.254":        true,
+		"169.254.169.254":          true,
 		"metadata.google.internal": true,
 	}
 	host := strings.ToLower(parsed.Hostname())
@@ -473,11 +473,11 @@ type CedarOptions struct {
 
 // CedarBackend evaluates execution contexts using Cedar policies.
 type CedarBackend struct {
-	mode          CedarMode
-	policyContent string
-	entities      []map[string]interface{}
-	schemaPath    string
-	timeout       time.Duration
+	mode                 CedarMode
+	policyContent        string
+	entities             []map[string]interface{}
+	schemaPath           string
+	timeout              time.Duration
 	allowBuiltinFallback bool
 }
 
@@ -525,11 +525,11 @@ func NewCedarBackend(options CedarOptions) *CedarBackend {
 	}
 
 	return &CedarBackend{
-		mode:          mode,
-		policyContent: policyContent,
-		entities:      entities,
-		schemaPath:    options.SchemaPath,
-		timeout:       timeout,
+		mode:                 mode,
+		policyContent:        policyContent,
+		entities:             entities,
+		schemaPath:           options.SchemaPath,
+		timeout:              timeout,
 		allowBuiltinFallback: options.AllowBuiltinFallback,
 	}
 }

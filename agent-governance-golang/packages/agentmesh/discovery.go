@@ -27,8 +27,8 @@ import (
 )
 
 // processListTimeout bounds the OS-native process-listing subprocess
-// (``powershell Get-CimInstance`` on Windows, ``ps -axo`` on Unix). A
-// pathologically slow ``ps`` or hung WMI provider must not stall the
+// (“powershell Get-CimInstance“ on Windows, “ps -axo“ on Unix). A
+// pathologically slow “ps“ or hung WMI provider must not stall the
 // discovery scan indefinitely.
 const processListTimeout = 10 * time.Second
 
