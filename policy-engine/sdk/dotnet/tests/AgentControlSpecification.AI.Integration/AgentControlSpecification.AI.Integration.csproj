@@ -3,6 +3,7 @@
   <ItemGroup><Compile Include="../IntegrationShared/LiveAzure.cs" Link="LiveAzure.cs" />
   <Compile Include="../IntegrationShared/SmokePolicy.cs" Link="SmokePolicy.cs" /></ItemGroup>
   <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
     <ProjectReference Include="../../src/AgentControlSpecification.AI/AgentControlSpecification.AI.csproj" />
     <PackageReference Include="Azure.AI.OpenAI" Version="2.9.0-beta.1" />
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.5.0" />
